@@ -61,6 +61,9 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final clientes = _contatos.where((c) => c.tipo == 'cliente').length;
+    final fornecedores = _contatos.where((c) => c.tipo == 'fornecedor').length;
+
     final visiveis = _contatos.where((c) {
       final tipoOk = _filtro == 'todos' || c.tipo == _filtro;
       final nomeOk = c.nome.toLowerCase().contains(_busca.toLowerCase());
@@ -68,7 +71,24 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Contatos GR-mix')),
+      appBar: AppBar(
+        title: const Text('Contatos GR-mix'),
+        centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(40),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Text('Total: ${_contatos.length}'),
+                Text('Clientes: $clientes'),
+                Text('Fornecedores: $fornecedores'),
+              ],
+            ),
+          ),
+        ),
+      ),
       body: Column(
         children: [
           Padding(
@@ -94,6 +114,7 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
             child: visiveis.isEmpty
                 ? const Center(child: Text('Nenhum contato encontrado'))
                 : ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 88),
                     itemCount: visiveis.length,
                     itemBuilder: (context, index) {
                       final contato = visiveis[index];
@@ -111,9 +132,10 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _abrirFormulario(),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Novo contato'),
       ),
     );
   }

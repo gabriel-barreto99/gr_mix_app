@@ -4,10 +4,7 @@ import 'dart:io';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-   if (Platform.isWindows || Platform.isLinux) {
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
-  }
+  
   runApp(const MeuApp());
 }
 
@@ -18,7 +15,8 @@ class MeuApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Contatos GR-mix',
-      theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.red, useMaterial3: true),
       home: const ListaContatosScreen(),
     );
   }
