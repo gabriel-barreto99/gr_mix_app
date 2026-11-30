@@ -71,11 +71,17 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
     }).toList();
 
     return Scaffold(
+
+      // AppBar com título, contagem de contatos e filtro
       appBar: AppBar(
-        title: const Text('Contatos GR-mix'),
+        title: const Text('Contatos GR-Mix', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 24)),
         centerTitle: true,
+        elevation: 0,
+
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28))),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(40),
+          preferredSize: const Size.fromHeight(54),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
@@ -89,6 +95,8 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
           ),
         ),
       ),
+
+      // Corpo da tela com campo de busca, filtro e lista de contatos
       body: Column(
         children: [
           Padding(
@@ -132,6 +140,8 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
           ),
         ],
       ),
+
+      // Botão flutuante para adicionar novo contato
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _abrirFormulario(),
         icon: const Icon(Icons.add),
