@@ -59,6 +59,26 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
     }
   }
 
+  Widget _contador(String rotulo, int valor) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$valor',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          rotulo,
+          style: const TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final clientes = _contatos.where((c) => c.tipo == 'cliente').length;
@@ -71,25 +91,32 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
     }).toList();
 
     return Scaffold(
-
-      // AppBar com título, contagem de contatos e filtro
+      // AppBar colorida com título e contadores
       appBar: AppBar(
-        title: const Text('Contatos GR-Mix', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 24)),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        title: const Text(
+          'Contatos GR-Mix',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 24,
+          ),
+        ),
         centerTitle: true,
         elevation: 0,
-
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28))),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        ),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(54),
+          preferredSize: const Size.fromHeight(64),
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Text('Total: ${_contatos.length}'),
-                Text('Clientes: $clientes'),
-                Text('Fornecedores: $fornecedores'),
+                _contador('Total', _contatos.length),
+                _contador('Clientes', clientes),
+                _contador('Fornecedores', fornecedores),
               ],
             ),
           ),
@@ -100,11 +127,16 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: TextField(
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Buscar por nome',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
               ),
               onChanged: (texto) => setState(() => _busca = texto),
             ),
@@ -122,17 +154,35 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
             child: visiveis.isEmpty
                 ? const Center(child: Text('Nenhum contato encontrado'))
                 : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 88),
+                    padding: const EdgeInsets.only(top: 8, bottom: 88),
                     itemCount: visiveis.length,
                     itemBuilder: (context, index) {
                       final contato = visiveis[index];
-                      return ListTile(
-                        title: Text(contato.nome),
-                        subtitle: Text('${contato.tipo} • ${contato.telefone}'),
-                        onTap: () => _abrirFormulario(contato),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete),
-                          onPressed: () => _excluir(contato),
+                      final ehCliente = contato.tipo == 'cliente';
+                      return Card(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor:
+                                ehCliente ? Colors.blue : Colors.orange,
+                            foregroundColor: Colors.white,
+                            child: Text(contato.nome[0].toUpperCase()),
+                          ),
+                          title: Text(
+                            contato.nome,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text(
+                            '${ehCliente ? 'Cliente' : 'Fornecedor'} • ${contato.telefone}',
+                          ),
+                          onTap: () => _abrirFormulario(contato),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => _excluir(contato),
+                          ),
                         ),
                       );
                     },

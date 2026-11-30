@@ -19,7 +19,7 @@ class MeuApp extends StatelessWidget {
     return MaterialApp(
       title: 'Contatos GR-Mix',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
+      theme: ThemeData(colorSchemeSeed: Colors.red, useMaterial3: true),
       home: const ListaContatosScreen(),
     );
   }
