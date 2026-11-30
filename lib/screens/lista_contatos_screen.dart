@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/contato.dart';
 import '../repositories/contato_repository.dart';
+import 'cadastro_contato_screen.dart';
 
 class ListaContatosScreen extends StatefulWidget {
   const ListaContatosScreen({super.key});
@@ -12,6 +13,8 @@ class ListaContatosScreen extends StatefulWidget {
 class _ListaContatosScreenState extends State<ListaContatosScreen> {
   final _repositorio = ContatoRepository();
   List<Contato> _contatos = [];
+  String _busca = '';
+  String _filtro = 'todos';
 
   @override
   void initState() {
@@ -24,24 +27,92 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
     setState(() => _contatos = lista);
   }
 
+  Future<void> _abrirFormulario([Contato? contato]) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CadastroContatoScreen(contato: contato)),
+    );
+    _carregar();
+  }
+
+  Future<void> _excluir(Contato contato) async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Excluir ${contato.nome}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmou == true) {
+      await _repositorio.excluir(contato.id!);
+      _carregar();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final visiveis = _contatos.where((c) {
+      final tipoOk = _filtro == 'todos' || c.tipo == _filtro;
+      final nomeOk = c.nome.toLowerCase().contains(_busca.toLowerCase());
+      return tipoOk && nomeOk;
+    }).toList();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Contatos GR-mix')),
-      body: _contatos.isEmpty
-          ? const Center(child: Text('Nenhum contato cadastrado'))
-          : ListView.builder(
-              itemCount: _contatos.length,
-              itemBuilder: (context, index) {
-                final contato = _contatos[index];
-                return ListTile(
-                  title: Text(contato.nome),
-                  subtitle: Text('${contato.tipo} • ${contato.telefone}'),
-                );
-              },
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Buscar por nome',
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (texto) => setState(() => _busca = texto),
             ),
+          ),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'todos', label: Text('Todos')),
+              ButtonSegment(value: 'cliente', label: Text('Clientes')),
+              ButtonSegment(value: 'fornecedor', label: Text('Fornecedores')),
+            ],
+            selected: {_filtro},
+            onSelectionChanged: (s) => setState(() => _filtro = s.first),
+          ),
+          Expanded(
+            child: visiveis.isEmpty
+                ? const Center(child: Text('Nenhum contato encontrado'))
+                : ListView.builder(
+                    itemCount: visiveis.length,
+                    itemBuilder: (context, index) {
+                      final contato = visiveis[index];
+                      return ListTile(
+                        title: Text(contato.nome),
+                        subtitle: Text('${contato.tipo} • ${contato.telefone}'),
+                        onTap: () => _abrirFormulario(contato),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete),
+                          onPressed: () => _excluir(contato),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () => _abrirFormulario(),
         child: const Icon(Icons.add),
       ),
     );
