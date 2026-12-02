@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../models/contato.dart';
 import '../repositories/contato_repository.dart';
+
+import 'package:mask_text_input_formatter/mask_text_input_formatter.dart';
 
 class CadastroContatoScreen extends StatefulWidget {
   final Contato? contato;
@@ -15,23 +19,29 @@ class _CadastroContatoScreenState extends State<CadastroContatoScreen> {
   final _repositorio = ContatoRepository();
 
   late final _nome = TextEditingController(text: widget.contato?.nome);
-  late final _telefone = TextEditingController(text: widget.contato?.telefone);
+  late final _telefone = TextEditingController(
+    text: telefoneFormatter.maskText(widget.contato?.telefone ?? ''),
+  );
   late final _email = TextEditingController(text: widget.contato?.email);
   late final _endereco = TextEditingController(text: widget.contato?.endereco);
   late String _tipo = widget.contato?.tipo ?? 'cliente';
+  final telefoneFormatter = MaskTextInputFormatter(
+    mask: '(##) # ####-####',
+    filter: {"#": RegExp(r'[0-9]')},
+  );
 
   Future<void> _salvar() async {
     if (_nome.text.isEmpty || _telefone.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Preencha nome e telefone')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Preencha nome e telefone')));
       return;
     }
 
     final contato = Contato(
       id: widget.contato?.id,
       nome: _nome.text,
-      telefone: _telefone.text,
+      telefone: _telefone.text.replaceAll(RegExp(r'\D'), ''),
       email: _email.text,
       endereco: _endereco.text,
       tipo: _tipo,
@@ -72,6 +82,7 @@ class _CadastroContatoScreenState extends State<CadastroContatoScreen> {
             controller: _telefone,
             decoration: const InputDecoration(labelText: 'Telefone'),
             keyboardType: TextInputType.phone,
+            inputFormatters: [telefoneFormatter],
           ),
           TextField(
             controller: _email,
