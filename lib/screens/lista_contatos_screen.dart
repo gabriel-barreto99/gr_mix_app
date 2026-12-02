@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/contato.dart';
 import '../repositories/contato_repository.dart';
 import 'cadastro_contato_screen.dart';
@@ -30,7 +31,9 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
   Future<void> _abrirFormulario([Contato? contato]) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => CadastroContatoScreen(contato: contato)),
+      MaterialPageRoute(
+        builder: (_) => CadastroContatoScreen(contato: contato),
+      ),
     );
     _carregar();
   }
@@ -147,6 +150,7 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
               ButtonSegment(value: 'cliente', label: Text('Clientes')),
               ButtonSegment(value: 'fornecedor', label: Text('Fornecedores')),
             ],
+            showSelectedIcon: false,
             selected: {_filtro},
             onSelectionChanged: (s) => setState(() => _filtro = s.first),
           ),
@@ -166,8 +170,9 @@ class _ListaContatosScreenState extends State<ListaContatosScreen> {
                         ),
                         child: ListTile(
                           leading: CircleAvatar(
-                            backgroundColor:
-                                ehCliente ? Colors.blue : Colors.orange,
+                            backgroundColor: ehCliente
+                                ? Colors.blue
+                                : Colors.orange,
                             foregroundColor: Colors.white,
                             child: Text(contato.nome[0].toUpperCase()),
                           ),
