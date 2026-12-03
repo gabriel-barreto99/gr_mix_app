@@ -65,6 +65,8 @@ flutter pub get
 ## Equipe
 
 - Gabriel Barreto de Azevedo
+- Danilo Tielles de Sousa
+- Marcus Winnicius Pereira da Silva
 
 ## Informações acadêmicas
 
